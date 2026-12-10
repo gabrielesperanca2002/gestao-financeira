@@ -1,4 +1,7 @@
+import { config as loadEnv } from 'dotenv'
 import { defineConfig } from 'drizzle-kit'
+
+loadEnv()
 
 export default defineConfig({
   schema: './src/shared/database/schema/index.ts',

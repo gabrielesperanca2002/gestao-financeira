@@ -16,13 +16,22 @@ Um único projeto Vercel serve o SPA (`frontend/dist`) e a API Fastify (`api/ind
 
 ## 3. Migrations (uma vez por ambiente)
 
-Na sua máquina, com a URL de produção (Neon → connection string):
+Na sua máquina, com a URL de produção (Storage → erp-db → Quickstart → **Show secret** → `DATABASE_URL`):
 
-```powershell
-cd backend
-$env:DATABASE_URL="postgres://..."
-npm run db:migrate
-```
+1. Edite `backend/.env` (não vai pro Git) e cole **só a linha** (valor real, não `****`):
+
+   ```env
+   DATABASE_URL=postgres://usuario:senha@host/banco?sslmode=require
+   ```
+
+2. Rode:
+
+   ```powershell
+   cd backend
+   npm run db:migrate
+   ```
+
+   (Alternativa: `$env:DATABASE_URL="postgres://..."` no PowerShell antes do migrate.)
 
 ## 4. Variáveis de ambiente no projeto Vercel
 

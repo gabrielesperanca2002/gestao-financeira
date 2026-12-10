@@ -3,11 +3,24 @@ import { z } from 'zod'
 
 loadEnv()
 
+function pickPostgresUrl(...candidates: Array<string | undefined>): string | undefined {
+  for (const raw of candidates) {
+    if (!raw) continue
+    const url = raw.trim()
+    if (url.startsWith('postgres://') || url.startsWith('postgresql://')) {
+      return url
+    }
+  }
+  return undefined
+}
+
 function readDatabaseUrl(): string {
-  const url =
-    process.env.DATABASE_URL ??
-    process.env.POSTGRES_URL ??
-    process.env.POSTGRES_PRISMA_URL
+  const url = pickPostgresUrl(
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.DATABASE_URL_POOLED,
+    process.env.POSTGRES_PRISMA_URL,
+  )
   if (!url) {
     throw new Error('DATABASE_URL ou POSTGRES_URL obrigatorio')
   }

@@ -1,0 +1,8 @@
+# Rastrear só frontend/ e backend/ na raiz; demais pastas e arquivos da raiz ficam fora do git.
+/*
+!.gitignore
+!/frontend/
+!/backend/
+
+# Environment variables
+.env

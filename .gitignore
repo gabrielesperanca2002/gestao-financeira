@@ -3,6 +3,8 @@
 !.gitignore
 !/frontend/
 !/backend/
+!/api/
+!/vercel.json
 
 # Environment variables
 .env

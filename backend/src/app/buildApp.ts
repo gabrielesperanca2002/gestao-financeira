@@ -1,6 +1,7 @@
 import cors from '@fastify/cors'
 import swagger from '@fastify/swagger'
 import Fastify, { type FastifyInstance } from 'fastify'
+import { getCorsOrigins } from '../config/env.js'
 import { probeDb } from '../shared/database/db.js'
 import { registerDatabasePlugin } from '../shared/database/plugin.js'
 import { apiError } from '../shared/http/errors.js'
@@ -25,7 +26,7 @@ export async function buildApp(opts: BuildAppOptions): Promise<FastifyInstance> 
   const app = Fastify({ logger: opts.logger ?? true })
 
   await app.register(cors, {
-    origin: ['http://127.0.0.1:5173', 'http://localhost:5173'],
+    origin: getCorsOrigins(),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type'],
   })

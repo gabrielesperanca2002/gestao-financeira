@@ -68,6 +68,10 @@ npx tsx scripts/migrate-from-localstorage.ts --file export.json
 npx tsx scripts/migrate-from-localstorage.ts --file export.json --dry-run
 ```
 
+## Deploy Vercel
+
+Frontend + API + Postgres no mesmo projeto: ver [DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md).
+
 ## Frontend (cutover)
 
 - Novos installs: `frontend/.env` com `VITE_ERP_DATA_SOURCE=api` (ver `.env.example`).

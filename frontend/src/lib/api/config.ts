@@ -7,5 +7,8 @@ export function getErpDataSource(): ErpDataSource {
 
 export function getApiBaseUrl(): string {
   const base = import.meta.env.VITE_API_BASE_URL
+  if (typeof base === 'string' && base.trim() === '') {
+    return ''
+  }
   return (base ?? 'http://127.0.0.1:3001').replace(/\/$/, '')
 }

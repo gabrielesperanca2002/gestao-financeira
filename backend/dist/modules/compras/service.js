@@ -12,7 +12,8 @@ export const saveCompraBodySchema = z.object({
     produtoNome: z.string().min(1),
     quantidade: z.number().int().positive(),
     valorUnitario: z.number(),
-    lucroPercentual: z.number().optional(),
+    lucroInformado: z.number().optional(),
+    localRevenda: z.string().optional(),
     custosExtras: z.array(z.object({ descricao: z.string(), valor: z.number() })),
     totalCalculado: z.number(),
     formaPagamento: z.enum(['pix', 'cartao', 'boleto', 'conta']),
@@ -30,7 +31,8 @@ export function mapCompraRow(row, custos) {
         produtoId: row.produtoId ?? undefined,
         quantidade: row.quantidade,
         valorUnitario: moneyFromDb(row.valorUnitario),
-        lucroPercentual: row.lucroPercentual != null ? moneyFromDb(row.lucroPercentual) : undefined,
+        lucroInformado: row.lucroInformado != null ? moneyFromDb(row.lucroInformado) : undefined,
+        localRevenda: row.localRevenda ?? undefined,
         custosExtras: custos,
         total: moneyFromDb(row.total),
         formaPagamento: row.formaPagamento,
@@ -59,16 +61,6 @@ export async function createCompra(db, input) {
         }
         const total = input.totalCalculado;
         const custoUnitario = input.quantidade > 0 ? total / input.quantidade : total;
-        await tx.insert(lotesCusto).values({
-            id: newId(),
-            produtoId,
-            compraId,
-            data: input.data,
-            quantidade: input.quantidade,
-            quantidadeRestante: 0,
-            custoUnitario: moneyToDb(Math.round(custoUnitario * 100) / 100),
-            custoTotal: moneyToDb(total),
-        });
         const [compraRow] = await tx
             .insert(compras)
             .values({
@@ -79,9 +71,10 @@ export async function createCompra(db, input) {
             produtoId,
             quantidade: input.quantidade,
             valorUnitario: moneyToDb(input.valorUnitario),
-            lucroPercentual: input.lucroPercentual != null
-                ? moneyToDb(input.lucroPercentual)
+            lucroInformado: input.lucroInformado != null
+                ? moneyToDb(input.lucroInformado)
                 : null,
+            localRevenda: input.localRevenda?.trim() || null,
             total: moneyToDb(total),
             formaPagamento: input.formaPagamento,
             cartaoId: input.cartaoId ?? null,
@@ -91,6 +84,16 @@ export async function createCompra(db, input) {
             status: 'comprada',
         })
             .returning();
+        await tx.insert(lotesCusto).values({
+            id: newId(),
+            produtoId,
+            compraId,
+            data: input.data,
+            quantidade: input.quantidade,
+            quantidadeRestante: 0,
+            custoUnitario: moneyToDb(Math.round(custoUnitario * 100) / 100),
+            custoTotal: moneyToDb(total),
+        });
         for (const extra of input.custosExtras) {
             await tx.insert(compraCustosExtras).values({
                 id: newId(),

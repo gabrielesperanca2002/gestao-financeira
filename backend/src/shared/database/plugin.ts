@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify'
+import { isServerlessRuntime } from '../../config/env.js'
 import {
   createDb,
   createSqlClient,
@@ -15,7 +16,7 @@ export async function registerDatabasePlugin(
   app: FastifyInstance,
   opts: { connectionString: string },
 ): Promise<void> {
-  const sql = createSqlClient(opts.connectionString)
+  const sql = createSqlClient(opts.connectionString, isServerlessRuntime())
   const db = createDb(sql)
 
   app.decorate('db', db)

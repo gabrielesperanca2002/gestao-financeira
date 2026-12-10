@@ -5,8 +5,13 @@ import * as schema from './schema/index.js'
 
 export type AppDatabase = PostgresJsDatabase<typeof schema>
 
-export function createSqlClient(connectionString: string) {
-  return postgres(connectionString, { max: 10 })
+export function createSqlClient(connectionString: string, serverless = false) {
+  return postgres(connectionString, {
+    max: serverless ? 1 : 10,
+    idle_timeout: serverless ? 20 : undefined,
+    connect_timeout: 30,
+    prepare: false,
+  })
 }
 
 export function createDb(client: postgres.Sql): AppDatabase {

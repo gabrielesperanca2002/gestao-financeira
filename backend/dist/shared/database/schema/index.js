@@ -115,7 +115,9 @@ export const compras = pgTable('compras', {
     produtoId: uuid('produto_id').references(() => produtos.id),
     quantidade: integer('quantidade').notNull(),
     valorUnitario: numeric('valor_unitario', { precision: 12, scale: 2 }).notNull(),
-    lucroPercentual: numeric('lucro_percentual', { precision: 8, scale: 2 }),
+    /** Valor informativo em R$ (D2), coluna legada `lucro_percentual`. */
+    lucroInformado: numeric('lucro_percentual', { precision: 12, scale: 2 }),
+    localRevenda: text('local_revenda'),
     total: numeric('total', { precision: 12, scale: 2 }).notNull(),
     formaPagamento: formaPagamentoEnum('forma_pagamento').notNull(),
     cartaoId: uuid('cartao_id').references(() => cartoes.id),

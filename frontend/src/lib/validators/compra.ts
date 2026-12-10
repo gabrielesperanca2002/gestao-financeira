@@ -54,7 +54,8 @@ export const compraFormSchema = z
     }
   })
 
-export type CompraFormValues = z.infer<typeof compraFormSchema>
+/** Saida do schema (apos preprocess); evita incompatibilidade com zodResolver. */
+export type CompraFormValues = z.output<typeof compraFormSchema>
 
 export function compraTotalFromForm(values: CompraFormValues): number {
   const subtotal = values.quantidade * values.valorUnitario

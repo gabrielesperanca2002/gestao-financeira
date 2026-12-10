@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMemo, useState } from 'react'
-import { useFieldArray, useForm } from 'react-hook-form'
+import { useFieldArray, useForm, type Resolver } from 'react-hook-form'
 
 import { Button, Input, Modal, Select, useToast } from '@/components/ui'
 import { apiErrorMessage } from '@/lib/api/apiErrorMessage'
@@ -33,7 +33,7 @@ export function CompraFormModal({ open, onClose }: CompraFormModalProps) {
   const [saving, setSaving] = useState(false)
 
   const form = useForm<CompraFormValues>({
-    resolver: zodResolver(compraFormSchema),
+    resolver: zodResolver(compraFormSchema) as Resolver<CompraFormValues>,
     defaultValues: {
       fornecedor: '',
       data: new Date().toISOString().slice(0, 10),

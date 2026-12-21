@@ -11,11 +11,7 @@
   },
   "functions": {
     "api/index.ts": {
-      "includeFiles": [
-        "backend/dist/**",
-        "backend/package.json",
-        "backend/node_modules/**"
-      ],
+      "includeFiles": "backend/**",
       "memory": 1024,
       "maxDuration": 30
     }

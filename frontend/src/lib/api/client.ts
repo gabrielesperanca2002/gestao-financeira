@@ -34,11 +34,12 @@ async function request<T>(
     body: body != null ? JSON.stringify(body) : undefined,
   })
   if (!res.ok) {
-    let payload: unknown
+    const raw = await res.text()
+    let payload: unknown = raw
     try {
-      payload = await res.json()
+      payload = raw ? JSON.parse(raw) : raw
     } catch {
-      payload = await res.text()
+      payload = raw
     }
     throw new ApiHttpError(res.status, payload)
   }

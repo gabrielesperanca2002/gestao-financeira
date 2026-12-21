@@ -1,7 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { buildApp } from '../backend/dist/app/buildApp.js'
-import { loadAppEnv } from '../backend/dist/config/env.js'
 
 /** Fastify faz o parse do body; desliga o parser da Vercel. */
 export const config = {
@@ -10,7 +8,12 @@ export const config = {
   },
 }
 
-type FastifyApp = Awaited<ReturnType<typeof buildApp>>
+type FastifyApp = {
+  ready: () => Promise<unknown>
+  server: {
+    emit: (event: 'request', req: IncomingMessage, res: ServerResponse) => boolean
+  }
+}
 
 let app: FastifyApp | undefined
 let initError: Error | undefined
@@ -21,12 +24,15 @@ async function getApp(): Promise<FastifyApp> {
   }
   if (!app) {
     try {
+      const { loadAppEnv } = await import('../backend/src/config/env.js')
+      const { buildApp } = await import('../backend/src/app/buildApp.js')
       const env = loadAppEnv()
-      app = await buildApp({
+      const built = await buildApp({
         connectionString: env.DATABASE_URL,
         logger: process.env.NODE_ENV !== 'production',
       })
-      await app.ready()
+      await built.ready()
+      app = built
     } catch (err) {
       initError = err instanceof Error ? err : new Error(String(err))
       throw initError

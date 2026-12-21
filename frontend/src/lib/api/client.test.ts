@@ -35,7 +35,7 @@ describe('apiClient', () => {
       vi.fn().mockResolvedValue({
         ok: false,
         status: 422,
-        json: async () => ({ error: { code: 'x' } }),
+        text: async () => JSON.stringify({ error: { code: 'x' } }),
       }),
     )
     await expect(apiClient.get('/api/v1/compras')).rejects.toBeInstanceOf(ApiHttpError)
